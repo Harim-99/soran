@@ -1,0 +1,639 @@
+:root {
+  --bg: #0a0c0f;
+  --ink: #eef1f4;
+  --ink-dim: #98a2ac;
+  --ink-faint: #566069;
+  --hairline: #21272e;
+  --hairline-strong: #333b44;
+  --accent: #3ef2ae;
+  --red: #ff5545;
+  --amber: #ffc24b;
+  --header-bg: rgba(10, 12, 15, 0.85);
+  --grid-line: transparent;
+  --ticker-sep: #2c343d;
+  --heat-off: #1c232b;
+  --summary-strong: #cdd4da;
+  --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f6f2;
+  --ink: #16191c;
+  --ink-dim: #4c555d;
+  --ink-faint: #8a929a;
+  --hairline: #e2e0da;
+  --hairline-strong: #c8c5bd;
+  --accent: #068f60;
+  --red: #d9291c;
+  --amber: #a86e00;
+  --header-bg: rgba(247, 246, 242, 0.88);
+  --grid-line: transparent; /* 라이트 모드: 가로 괘선 제거, 배경색만 유지 */
+  --ticker-sep: #cfccc5;
+  --heat-off: #e7e5de;
+  --summary-strong: #343b42;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 47px, var(--grid-line) 47px 48px),
+    var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  line-height: 1.66;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;      /* 한글을 어절 단위로만 줄바꿈 */
+  overflow-wrap: break-word; /* 긴 티커·URL은 넘칠 때만 강제 분리 */
+  transition: background 0.2s, color 0.2s;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+/* ── 상단 유틸 바 ── */
+.header {
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg); /* backdrop-filter 제거: fixed 드로어/스크림이 뷰포트 기준이 되도록 */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.brand { font-weight: 700; letter-spacing: 0.1em; color: var(--ink); font-size: 14px; }
+/* 데스크톱: 인라인 메뉴만, 햄버거·오른쪽묶음 숨김 */
+.nav-burger, .nav-right { display: none; }
+.brand-en { color: var(--ink-faint); font-weight: 400; margin-left: 2px; letter-spacing: 0.16em; }
+.brand-beta {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  margin-left: 5px;
+  vertical-align: 6px;
+}
+.brand .dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  margin-right: 8px;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.brand-wrap { display: flex; align-items: center; gap: 16px; }
+.clock {
+  display: flex;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.clock i { font-style: normal; color: var(--accent); font-weight: 700; margin-right: 3px; }
+/* 시세 사이드바 상단 시계 */
+.market-side .clock {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+.nav { display: flex; align-items: center; gap: 18px; color: var(--ink-faint); }
+.nav a:hover { color: var(--accent); }
+
+/* 햄버거 (모바일 전용) */
+.nav-burger {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+}
+.nav-burger:hover span { background: var(--accent); }
+.nav-burger span { display: block; height: 2px; background: var(--ink); border-radius: 2px; }
+.nav-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 8, 0.6);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+  z-index: 40;
+}
+.nav-scrim.on { opacity: 1; pointer-events: auto; }
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100dvh;
+  width: 74vw;
+  max-width: 300px;
+  background: var(--bg);
+  border-left: 1px solid var(--hairline-strong);
+  z-index: 41;
+  transform: translateX(100%);
+  transition: transform 0.24s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 68px 26px 26px;
+}
+.nav-drawer.on { transform: translateX(0); }
+.nav-drawer a {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 12px 0;
+  width: 100%;
+  border-bottom: 1px solid var(--hairline);
+}
+.nav-drawer a:hover { color: var(--accent); }
+.nav-drawer .theme-toggle { margin-top: 18px; font-size: 13px; padding: 8px 14px; }
+.nav-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cta { color: var(--bg); background: var(--accent); font-weight: 700; padding: 5px 12px; border-radius: 6px; }
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--ink); border-color: var(--ink-faint); }
+.lang-toggle {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+/* ── 발행 정보 바 ── */
+.issue-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0 12px;
+  border-bottom: 3px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.05em;
+}
+.issue-bar b { color: var(--ink); font-weight: 700; font-size: 13px; }
+.issue-bar .edition { color: var(--accent); font-weight: 700; }
+.issue-stats em { font-style: normal; color: var(--accent); }
+
+/* 상시 고지 한 줄: 신문 마스트헤드 아래 모토 자리 */
+.motto {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--ink-faint);
+  letter-spacing: 0.01em;
+}
+
+/* ── 1면 톱기사 ── */
+.lead {
+  padding: 30px 0 28px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.lead-label {
+  color: var(--red);
+  font-weight: 700;
+}
+.lead-title {
+  font-size: clamp(30px, 6vw, 46px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  margin-top: 4px;
+  text-wrap: balance; /* 줄 길이를 비슷하게 맞춰 한 단어짜리 고아 줄 방지 */
+}
+.lead-summary {
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--summary-strong);
+  max-width: 620px;
+  text-wrap: pretty; /* 마지막 줄 고아 단어 방지 (지원 브라우저 한정) */
+}
+.story-summary { text-wrap: pretty; }
+.lead .story-angle { font-size: 14.5px; margin-top: 14px; }
+
+/* ── 섹션 라벨 ── */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+  margin: 44px 0 6px;
+}
+.section-title::before { content: ""; width: 9px; height: 9px; background: var(--red); }
+.section-title small { color: var(--ink-faint); font-weight: 400; letter-spacing: 0.04em; }
+
+/* ── 스토리 (신문식 리스트) ── */
+.story {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 18px;
+  padding: 26px 0 24px;
+  border-bottom: 1px solid var(--hairline);
+}
+.story-num {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 300;
+  color: var(--ink-faint);
+  line-height: 1.15;
+}
+.story:nth-child(-n+4) .story-num { color: var(--accent); }
+.story-tags {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  margin-bottom: 7px;
+}
+.tag-new { color: var(--amber); font-weight: 700; }
+.heat { display: inline-flex; gap: 3px; }
+.heat i { width: 9px; height: 9px; border-radius: 1px; background: var(--heat-off); }
+.heat i.on { background: var(--red); }
+.heat.h4 i.on { background: var(--amber); }
+.heat.h3 i.on, .heat.h2 i.on, .heat.h1 i.on { background: var(--ink-faint); }
+.story h2 {
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  transition: color 0.15s;
+  text-wrap: balance;
+}
+.story:hover h2 { color: var(--accent); }
+.story-summary { margin-top: 9px; font-size: 14.5px; color: var(--ink-dim); }
+.story-angle {
+  margin-top: 11px;
+  font-size: 13.5px;
+  color: var(--accent);
+  display: flex;
+  gap: 9px;
+}
+.story-angle::before { content: "→"; font-family: var(--mono); flex-shrink: 0; }
+.story-foot {
+  margin-top: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.kw { color: var(--ink-faint); border-bottom: 1px solid var(--hairline-strong); padding-bottom: 1px; cursor: pointer; transition: color 0.15s; }
+.kw:hover { color: var(--ink); }
+.kw.cash { color: var(--accent); border-color: rgba(62, 242, 174, 0.35); }
+.kw.cash:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── 검색 / 아카이브 필터 ── */
+.search-box {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 12px 16px;
+  margin-top: 8px;
+}
+.search-box::placeholder { color: var(--ink-faint); }
+.search-box:focus { outline: none; border-color: var(--accent); }
+.archive-filter { max-width: 320px; font-size: 13px; padding: 9px 13px; font-family: var(--mono); }
+.search-empty { color: var(--ink-faint); font-size: 14px; margin-top: 22px; }
+.search-count { font-family: var(--mono); font-size: 12px; color: var(--ink-faint); margin: 18px 0 6px; }
+.search-hit { display: block; padding: 15px 2px; border-bottom: 1px solid var(--hairline); }
+.search-hit:hover .search-hit-topic { color: var(--accent); }
+.search-hit-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); }
+.search-hit-topic { font-size: 16px; font-weight: 750; letter-spacing: -0.01em; margin-top: 3px; }
+.search-hit-summary { font-size: 13px; color: var(--ink-dim); margin-top: 4px; line-height: 1.6; }
+
+/* 에디션 뱃지 (아카이브) */
+.ed-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  margin-left: 10px;
+  vertical-align: 2px;
+  letter-spacing: 0.04em;
+}
+.ed-morning { background: rgba(255, 194, 75, 0.14); color: var(--amber); }
+.ed-evening { background: rgba(62, 242, 174, 0.12); color: var(--accent); }
+.archive-wd { color: var(--ink-faint); font-weight: 400; margin-left: 8px; font-size: 13px; }
+.src { margin-left: auto; color: var(--ink-faint); }
+.ref {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.ref:hover { text-decoration: underline; opacity: 1; }
+.minor-summary .ref { margin-left: 6px; }
+
+
+/* ── ALSO MOVING ── */
+.minor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  border-top: 1px solid var(--hairline);
+}
+.minor-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hairline);
+  line-height: 1.6;
+}
+.minor-title { font-size: 14px; margin-bottom: 4px; }
+.minor-title b { color: var(--ink); font-weight: 800; }
+.minor-summary { font-size: 13px; color: var(--ink-dim); }
+.minor-item .tag-new {
+  font-family: var(--mono);
+  font-size: 10px;
+  margin-right: 7px;
+  letter-spacing: 0.1em;
+}
+
+/* ── 아카이브 ── */
+.archive-hero { padding: 46px 0 6px; }
+.archive-hero h1 { font-size: 34px; font-weight: 900; letter-spacing: -0.04em; }
+.archive-hero p { font-family: var(--mono); font-size: 12px; color: var(--ink-faint); margin-top: 6px; }
+.archive-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 17px 2px;
+  border-bottom: 1px solid var(--hairline);
+}
+.archive-item b { font-family: var(--mono); font-size: 16px; font-weight: 600; }
+.archive-item:hover b { color: var(--accent); }
+.archive-item span { font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint); }
+
+/* ── 시세 사이드바 ── */
+.market-side {
+  position: absolute; /* 스크롤을 따라오지 않고 페이지 상단에 고정 */
+  top: 112px;
+  left: calc(50% - 360px - 246px);
+  width: 212px;
+  border-left: 1px solid var(--hairline);
+  border-right: 1px solid var(--hairline);
+  padding: 4px 18px 10px;
+  z-index: 5;
+  font-family: var(--mono);
+}
+.ms-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.24em;
+  padding: 8px 0 6px;
+  border-bottom: 2px solid var(--ink);
+}
+.ms-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 12px;
+}
+.ms-label { color: var(--ink-dim); }
+.ms-row .ms-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.ms-label .ms-tag, .ms-label .ms-night { margin-left: 0; white-space: nowrap; }
+.ms-val { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.4; font-size: 12.5px; }
+.ms-val em { font-style: normal; font-size: 10.5px; }
+.ms-val em.up { color: var(--accent); }
+.ms-val em.down { color: var(--red); }
+.ms-kimp { border-bottom: none; }
+.ms-kimp .ms-val em { font-size: 14px; font-weight: 700; }
+.ms-tag {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--ink-faint);
+  margin-left: 5px;
+}
+.ms-night {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--amber);
+  margin-left: 5px;
+  vertical-align: 2px;
+  text-decoration: none;
+}
+a.ms-night:hover { text-decoration: underline; }
+.ms-foot {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+.ms-price { font-variant-numeric: tabular-nums; }
+.chg-up { animation: flash-up 0.9s ease-out; }
+.chg-down { animation: flash-down 0.9s ease-out; }
+@keyframes flash-up {
+  0% { color: var(--accent); text-shadow: 0 0 14px rgba(62, 242, 174, 0.9); }
+  100% { color: inherit; text-shadow: none; }
+}
+@keyframes flash-down {
+  0% { color: var(--red); text-shadow: 0 0 14px rgba(255, 85, 69, 0.9); }
+  100% { color: inherit; text-shadow: none; }
+}
+/* ── 실시간 인기 키워드 티저 (곧 공개) ── */
+.live-teaser {
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+.live-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.live-soon {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(62, 242, 174, 0.12);
+  padding: 2px 6px;
+  border-radius: 5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.live-stage { position: relative; margin-top: 12px; overflow: hidden; border-radius: 8px; }
+.live-blur {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 8px;
+  user-select: none;
+  pointer-events: none;
+}
+.live-kw {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.live-kw.cash { color: var(--accent); }
+/* 간유리 오버레이: 아래 키워드를 흐리게 덮어 '잠긴 미리보기' 느낌 */
+.live-frost {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: linear-gradient(180deg, rgba(10,12,15,0.15), rgba(10,12,15,0.45));
+}
+:root[data-theme="light"] .live-frost {
+  background: linear-gradient(180deg, rgba(247,246,242,0.2), rgba(247,246,242,0.5));
+}
+.live-desc { margin-top: 12px; font-size: 11px; color: var(--ink-faint); line-height: 1.5; }
+
+/* ── HOW IT WORKS 리모컨 (오른쪽, MARKETS와 대칭) ── */
+.how-side {
+  position: absolute; /* market-side와 동일하게 스크롤 비추적 */
+  top: 112px;
+  right: calc(50% - 360px - 246px); /* 왼쪽 사이드바의 정확한 거울상 */
+  width: 212px;
+  border-left: 1px solid var(--hairline);
+  border-right: 1px solid var(--hairline);
+  padding: 4px 18px 10px;
+  z-index: 5;
+}
+.how-side .ms-title { font-family: var(--mono); }
+.how-side-step {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 12px;
+}
+.how-side-step:last-child { border-bottom: none; }
+.how-side-step .how-num { margin-bottom: 3px; }
+.how-side-step b { display: block; font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+.how-side-step p { color: var(--ink-dim); line-height: 1.55; font-size: 12px; }
+
+@media (max-width: 1270px) { .market-side, .how-side { display: none; } }
+/* 내용이 짧은 페이지(아카이브 등)에서 푸터가 사이드바와 겹치지 않게 본문 최소 높이 확보.
+   시세 사이드바 전체 높이(시계~각주)를 덮을 만큼 잡는다. */
+@media (min-width: 1271px) {
+  main.container { min-height: 1020px; }
+  .how-bottom { display: none; } /* 넓은 화면에선 리모컨이 대신함 */
+}
+
+/* ── HOW IT WORKS ── */
+.how-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 26px;
+}
+.how-step { font-size: 13px; }
+.how-num {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.how-step b { display: block; font-size: 14.5px; font-weight: 800; margin-bottom: 4px; }
+.how-step p { color: var(--ink-dim); line-height: 1.6; }
+@media (max-width: 640px) { .how-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+/* ── 푸터 ── */
+.footer {
+  margin-top: 70px;
+  border-top: 1px solid var(--hairline-strong);
+  padding: 22px 0 46px;
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.footer-x { color: var(--ink-dim); text-decoration: none; }
+.footer-x:hover { color: var(--accent); }
+
+/* ── 모바일 ── */
+@media (max-width: 560px) {
+  .container { padding: 0 16px; }
+  /* 헤더: 소란 왼쪽 · 오른쪽에 EN·테마·메뉴 (한 줄) */
+  .brand { font-size: 15px; }
+  .brand-en, .brand-beta { display: none; }
+  .nav-desktop { display: none; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-burger { display: flex; }
+  .theme-toggle { padding: 4px 7px; font-size: 12px; border-color: var(--hairline); }
+  .tt-word { display: none; }
+  .nav-drawer .tt-word { display: inline; }
+  .issue-bar { font-size: 11px; padding: 18px 0 12px; }
+  .issue-bar b { font-size: 13px; }
+  .motto { font-size: 13px; margin: 14px 0 4px; }
+
+  /* 톱스토리: 크게, 여백 넉넉히 */
+  .lead { padding: 24px 0 26px; }
+  .lead-title { font-size: 28px; line-height: 1.22; }
+  .lead-summary { font-size: 15.5px; line-height: 1.72; margin-top: 15px; }
+  .lead .story-angle { font-size: 14px; margin-top: 16px; }
+
+  /* 기사: 번호 접고 제목 중심, 사이 간격 넉넉히 */
+  .story { grid-template-columns: 1fr; gap: 8px; padding: 26px 0 24px; }
+  .story-num { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; }
+  .story h2 { font-size: 20px; line-height: 1.34; }
+  .story-summary { font-size: 14.5px; line-height: 1.72; margin-top: 10px; }
+  .story-angle { font-size: 13.5px; margin-top: 12px; }
+  .story-foot { gap: 12px 14px; font-size: 11.5px; margin-top: 14px; }
+
+  .section-title { margin-top: 40px; font-size: 11px; }
+  .minor-grid { grid-template-columns: 1fr; }
+  .minor-item { padding: 16px 0; }
+  .minor-title { font-size: 15px; }
+  .minor-summary { font-size: 13.5px; line-height: 1.65; }
+  .footer { font-size: 12px; padding: 24px 0 40px; }
+}

@@ -1,0 +1,37 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+
+# 개인 계정에서 나온 방 목록과 수집 원문
+rooms.md
+private.txt
+joined.txt
+exclude.txt
+include.txt
+*.db
+*.db-shm
+*.db-wal
+topics_full/
+topics_history.jsonl
+report_*.md
+*.log
+.cycle.lock
+
+# 발행 데이터는 사이클이 만든다 (저장소에는 예시만)
+site/data/briefs/*
+site/data/briefs-en/*
+!site/data/briefs/0000-sample.json
+!site/data/briefs-en/0000-sample.json
+site/public/search-index.json
+
+# 빌드 산출물과 의존성
+node_modules/
+.venv/
+__pycache__/
+.next/
+out/
+dist/
+.wrangler/

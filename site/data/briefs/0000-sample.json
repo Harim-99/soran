@@ -1,0 +1,37 @@
+{
+ "date": "2026-01-01",
+ "generated_at": "2026-01-01 08:00",
+ "window_hours": 12,
+ "edition": "morning",
+ "topics": [
+  {
+   "topic": "(예시) 새 체인 에어드랍 기준 발표 뒤 파밍 경쟁",
+   "summary": "방들 분위기는 포인트 기준이 공개되자 거래량 채우기 쪽으로 기울어 있다. 기준 숫자는 아직 공식 발표가 아니라 방에서 돈 주장이다.",
+   "detail": "저장소용 예시 데이터다. 실제 브리핑은 run_cycle.sh 가 만든다.",
+   "angle": "기준이 확정되면 비용 대비 기대값을 다시 계산할 만하다.",
+   "keywords": [
+    "airdrop",
+    "points"
+   ],
+   "links": [],
+   "heat": 4,
+   "chat_count": 7,
+   "is_new": true
+  },
+  {
+   "topic": "(예시) 거래소 입출금 일시 중단 공지",
+   "summary": "한 거래소가 네트워크 점검으로 입출금을 멈췄다는 공지가 여러 방에 돌았다(보도).",
+   "detail": "",
+   "angle": "",
+   "keywords": [
+    "deposit",
+    "withdrawal"
+   ],
+   "links": [],
+   "heat": 2,
+   "chat_count": 3,
+   "is_new": false
+  }
+ ],
+ "minor": []
+}
